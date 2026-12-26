@@ -200,8 +200,24 @@ def get_organizer_bookings_list(
         params.append(status_filter)
 
     if email_search:
-        clauses.append("u.email ILIKE %s")
-        params.append(f"%{email_search.strip()}%")
+        # Resolve matching users via GIN trigram index first so PostgreSQL can seek directly
+        # in idx_bkg_evt_status_user_cr / idx_bkg_evt_user_cr instead of scanning 200k bookings!
+        with connection.cursor() as cur:
+            cur.execute(
+                "SELECT id FROM ticketing_user WHERE email ILIKE %s LIMIT 500",
+                [f"%{email_search.strip()}%"],
+            )
+            matched_user_ids = [r[0] for r in cur.fetchall()]
+        if not matched_user_ids:
+            return {
+                "event_id": event_id,
+                "limit": limit,
+                "has_next": False,
+                "next_cursor": None,
+                "results": [],
+            }
+        clauses.append("b.user_id = ANY(%s)")
+        params.append(matched_user_ids)
 
     if start_day:
         start_utc, _ = _dhaka_day_bounds_utc(start_day, start_day)
