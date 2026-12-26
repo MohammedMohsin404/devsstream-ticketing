@@ -329,8 +329,8 @@ def get_organizer_alerts(event_id: int, limit: int = 50) -> dict[str, Any]:
                 w.processing_note,
                 w.received_at
             FROM ticketing_webhook_event w
-            LEFT JOIN ticketing_booking b ON b.payment_ref = w.payment_ref
-            WHERE b.event_id = %s OR w.payment_ref = ''
+            JOIN ticketing_booking b ON b.payment_ref = w.payment_ref
+            WHERE b.event_id = %s
             ORDER BY w.received_at DESC
             LIMIT 30
             """,

@@ -52,7 +52,7 @@ from ticketing.services.pricing_loader import (
     load_coupon_rule,
     load_promotion_rules,
 )
-from ticketing.services.rate_limit import check_hold_rate_limit
+from ticketing.services.rate_limit import check_auth_rate_limit, check_hold_rate_limit
 from ticketing.services.reports import (
     get_daily_revenue_report,
     get_organizer_alerts,
@@ -209,6 +209,15 @@ def auth_register_view(request):
 def auth_login_view(request):
     email = str(request.data.get("email", "")).strip().lower()
     password = str(request.data.get("password", ""))
+    client_ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "unknown")
+    allowed, retry_after = check_auth_rate_limit(f"{client_ip}:{email}", limit_per_minute=20)
+    if not allowed:
+        resp = Response(
+            {"error": f"Too many login attempts. Try again in {retry_after} seconds."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+        resp["Retry-After"] = str(retry_after)
+        return resp
     user = authenticate(request, username=email, password=password)
     if user is None:
         return Response({"error": "Invalid email or password."}, status=status.HTTP_401_UNAUTHORIZED)

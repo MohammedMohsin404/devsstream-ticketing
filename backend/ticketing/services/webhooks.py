@@ -62,6 +62,9 @@ class WebhookResult:
     body: dict[str, Any]
 
 
+MAX_WEBHOOK_BODY_BYTES = 65_536
+
+
 def process_payment_webhook(
     *,
     raw_body: bytes,
@@ -71,6 +74,9 @@ def process_payment_webhook(
     tolerance_seconds: int | None = None,
 ) -> WebhookResult:
     """Verify and process an incoming payment webhook."""
+    if len(raw_body) > MAX_WEBHOOK_BODY_BYTES:
+        return WebhookResult(413, {"error": "Webhook payload exceeds maximum allowed size."})
+
     now = get_now()
     now_ts = get_unix_timestamp()
     signing_secret = secret if secret is not None else settings.WEBHOOK_SECRET
