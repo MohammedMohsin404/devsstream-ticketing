@@ -27,6 +27,9 @@ frontend/.turbo/
 .env.*.local
 !.env.example
 
+# Local-only assessment brief (excluded from GitHub)
+DevsStream_Assessment_Antigravity_Brief.md
+
 # OS / Editor
 .DS_Store
 Thumbs.db
