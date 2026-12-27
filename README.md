@@ -121,5 +121,5 @@ flowchart LR
 
 ## Trade-offs, Unfinished Items & Hours Spent
 - **Trade-offs:** Row-level pessimistic locking (`select_for_update`) sacrifices a tiny amount of parallel throughput on the *exact same row* in exchange for deterministic zero-deadlock correctness and zero retry complexity.
-- **Unfinished / Future (Bonus):** Waitlist queue after hold expiry and GitHub Actions CI workflow were kept out of core scope until A–G verification passed.
+- **Unfinished / Future (Bonus):** Waitlist queue after hold expiry is kept out of core scope. GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) and a one-click cloud deploy blueprint ([`render.yaml`](render.yaml)) are included.
 - **Actual Hours Spent:** `[FILL IN ACTUAL HOURS BEFORE SUBMISSION]`
